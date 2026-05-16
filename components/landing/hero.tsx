@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,10 @@ function CTA({ children }: { children: ReactNode }) {
 }
 
 function HeroRoot() {
+  useEffect(() => {
+    fetch("/api/warmup", { cache: "no-store" }).catch(() => undefined);
+  }, []);
+
   return (
     <section className="relative min-h-[88vh] overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(168,121,50,0.16),transparent_34%),linear-gradient(180deg,#FAF7F2_0%,#F2EDE4_100%)]" />

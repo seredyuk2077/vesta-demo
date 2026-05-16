@@ -46,6 +46,7 @@ export default function IntakePage({
     let shouldWrapUp = false;
 
     async function generate() {
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
       try {
         const response = await fetch("/api/next-question", {
           method: "POST",
@@ -104,6 +105,8 @@ export default function IntakePage({
           "What is the most urgent thing Daniel should understand before morning?",
           "Daniel has handled urgent overnight matters across Cook County for 18 years.",
         );
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
 
@@ -178,7 +181,7 @@ export default function IntakePage({
           onSubmit={status === "phone" ? submitPhone : submitAnswer}
         />
       </div>
-      <SlotReservation slot={reservedSlot} />
+      <SlotReservation slot={reservedSlot} onExpired={reserveMorningSlot} />
     </main>
   );
 }
