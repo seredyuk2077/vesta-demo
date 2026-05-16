@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-function CTA({ children }: { children: ReactNode }) {
+export function LandingCTA({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   function startIntake() {
@@ -75,7 +75,7 @@ function HeroRoot() {
             the morning after.
           </p>
           <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <CTA>Speak with Daniel now</CTA>
+            <LandingCTA>Speak with Daniel now</LandingCTA>
             <p className="text-sm text-[var(--muted-copy)]">
               Available now — confidential, no obligation.
             </p>
@@ -105,4 +105,4 @@ function HeroRoot() {
   );
 }
 
-export const Hero = Object.assign(HeroRoot, { CTA });
+export const Hero = HeroRoot;

@@ -29,9 +29,12 @@ export default function IntakeError({
           >
             Retry
           </Button>
-          <Button asChild variant="outline" className="rounded-sm">
-            <Link href="/">Return to site</Link>
-          </Button>
+          <Link
+            href="/"
+            className="inline-flex h-8 items-center rounded-sm border border-[var(--line-dark)] px-3 text-sm font-medium"
+          >
+            Return to site
+          </Link>
         </div>
       </section>
     </main>

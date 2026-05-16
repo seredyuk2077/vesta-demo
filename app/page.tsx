@@ -1,5 +1,5 @@
 import { Footer } from "@/components/landing/footer";
-import { Hero } from "@/components/landing/hero";
+import { Hero, LandingCTA } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { PracticeAreas } from "@/components/landing/practice-areas";
 import { Testimonials } from "@/components/landing/testimonials";
@@ -29,7 +29,7 @@ export default function Home() {
               heard.
             </h2>
           </div>
-          <Hero.CTA>Speak with Daniel now</Hero.CTA>
+          <LandingCTA>Speak with Daniel now</LandingCTA>
         </div>
       </section>
       <Footer />
