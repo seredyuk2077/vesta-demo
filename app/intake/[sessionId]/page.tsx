@@ -8,13 +8,6 @@ import { QuestionCard } from "@/components/intake/question-card";
 import { SlotReservation } from "@/components/intake/slot-reservation";
 import { useIntakeStore } from "@/lib/store";
 
-const FALLBACK_QUESTIONS = [
-  "Where is the person involved right now, and has any court date been mentioned?",
-  "What happened immediately before the legal issue started tonight?",
-  "Who else was present, and did anyone speak with police or another agency?",
-  "What outcome are you most worried about before morning?",
-];
-
 export default function IntakePage({
   params,
 }: {
@@ -32,9 +25,11 @@ export default function IntakePage({
     briefing,
     answerCurrentQuestion,
     setNextQuestion,
+    setStreamingDraft,
     reserveMorningSlot,
     requestPhone,
     setPhone,
+    prepareBriefing,
     confirm,
   } = useIntakeStore();
 
@@ -44,27 +39,83 @@ export default function IntakePage({
 
   useEffect(() => {
     if (status !== "thinking") return;
-    const timer = window.setTimeout(() => {
-      if (exchanges.length >= 3) {
-        reserveMorningSlot();
+    const controller = new AbortController();
+    let buffer = "";
+    let question = "";
+    let trustSignal = "";
+    let shouldWrapUp = false;
+
+    async function generate() {
+      try {
+        const response = await fetch("/api/next-question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ exchanges }),
+          signal: controller.signal,
+        });
+        if (!response.ok || !response.body) throw new Error("No stream");
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split("\n\n");
+          buffer = events.pop() ?? "";
+
+          for (const rawEvent of events) {
+            const eventName = rawEvent.match(/^event: (.+)$/m)?.[1];
+            const data = rawEvent.match(/^data: (.+)$/m)?.[1];
+            if (!eventName || !data) continue;
+            const payload = JSON.parse(data) as {
+              char?: string;
+              shouldWrapUp?: boolean;
+            };
+            if (eventName === "trust" && payload.char) {
+              trustSignal += payload.char;
+              setStreamingDraft({ trustSignal });
+            }
+            if (eventName === "question" && payload.char) {
+              question += payload.char;
+              setStreamingDraft({ question });
+            }
+            if (eventName === "done") {
+              shouldWrapUp = Boolean(payload.shouldWrapUp);
+            }
+          }
+        }
+
+        if (exchanges.length >= 3) {
+          reserveMorningSlot();
+        }
+        if (shouldWrapUp || exchanges.length >= 5) {
+          requestPhone();
+          return;
+        }
+        setNextQuestion(
+          question ||
+            "What is the most urgent thing Daniel should understand before morning?",
+          trustSignal,
+        );
+      } catch {
+        setNextQuestion(
+          "What is the most urgent thing Daniel should understand before morning?",
+          "Daniel has handled urgent overnight matters across Cook County for 18 years.",
+        );
       }
-      if (exchanges.length >= 5) {
-        requestPhone();
-        return;
-      }
-      const next =
-        FALLBACK_QUESTIONS[(exchanges.length - 1) % FALLBACK_QUESTIONS.length];
-      setNextQuestion(
-        next,
-        "Daniel has handled urgent overnight matters across Cook County for 18 years.",
-      );
-    }, 800);
-    return () => window.clearTimeout(timer);
+    }
+
+    generate();
+    return () => controller.abort();
   }, [
+    exchanges,
     exchanges.length,
     requestPhone,
     reserveMorningSlot,
     setNextQuestion,
+    setStreamingDraft,
     status,
   ]);
 
@@ -72,9 +123,20 @@ export default function IntakePage({
     answerCurrentQuestion(answer);
   }
 
-  function submitPhone(answer: string) {
+  async function submitPhone(answer: string) {
     setPhone(answer);
-    confirm(null);
+    prepareBriefing();
+    try {
+      const response = await fetch("/api/lawyer-briefing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ exchanges, phone: answer }),
+      });
+      const briefing = response.ok ? await response.json() : null;
+      confirm(briefing);
+    } catch {
+      confirm(null);
+    }
   }
 
   if (status === "confirm") {
@@ -111,7 +173,7 @@ export default function IntakePage({
           question={currentQuestion}
           questionNumber={exchanges.length + 1}
           trustSignal={currentTrustSignal}
-          thinking={status === "thinking"}
+          thinking={status === "thinking" || status === "briefing"}
           phoneMode={status === "phone"}
           onSubmit={status === "phone" ? submitPhone : submitAnswer}
         />

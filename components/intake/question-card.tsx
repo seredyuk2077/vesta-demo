@@ -19,6 +19,9 @@ export function QuestionCard({
   phoneMode?: boolean;
   onSubmit: (answer: string) => void;
 }) {
+  const displayQuestion =
+    thinking && !question ? "Reviewing your answer" : question;
+
   return (
     <motion.section
       key={`${questionNumber}-${question}`}
@@ -32,7 +35,7 @@ export function QuestionCard({
         {phoneMode ? "Wrap-up" : `Question ${questionNumber} of ~5`}
       </p>
       <h1 className="font-display text-4xl leading-tight text-[var(--ink-dark)] text-balance sm:text-5xl">
-        {thinking ? "Reviewing your answer" : question}
+        {displayQuestion}
         {thinking ? (
           <span className="ml-1 animate-pulse text-[var(--bronze-dark)]">▌</span>
         ) : null}

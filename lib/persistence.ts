@@ -5,7 +5,7 @@ export type PersistedSession = {
   exchanges: Exchange[];
   currentQuestion: string;
   currentTrustSignal: string;
-  status: "question" | "thinking" | "phone" | "confirm";
+  status: "question" | "thinking" | "phone" | "briefing" | "confirm";
   reservedSlot: ReservedSlot | null;
   phone: string;
   briefing: LawyerBriefing | null;

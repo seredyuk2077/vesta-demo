@@ -7,7 +7,7 @@ import { loadSession, saveSession } from "@/lib/persistence";
 const FIRST_QUESTION =
   "I'm here. Daniel is off-duty until morning, but I'll make sure he's fully briefed before you meet. First, what's happening?";
 
-type IntakeStatus = "question" | "thinking" | "phone" | "confirm";
+type IntakeStatus = "question" | "thinking" | "phone" | "briefing" | "confirm";
 
 type IntakeState = {
   sessionId: string | null;
@@ -21,10 +21,12 @@ type IntakeState = {
   initialize: (sessionId: string) => void;
   answerCurrentQuestion: (answer: string) => void;
   setNextQuestion: (question: string, trustSignal?: string) => void;
+  setStreamingDraft: (draft: { question?: string; trustSignal?: string }) => void;
   startThinking: () => void;
   reserveMorningSlot: () => void;
   requestPhone: () => void;
   setPhone: (phone: string) => void;
+  prepareBriefing: () => void;
   confirm: (briefing?: LawyerBriefing | null) => void;
   persist: () => void;
 };
@@ -75,6 +77,7 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
     };
     set({
       exchanges: [...state.exchanges, exchange],
+      currentQuestion: "",
       currentTrustSignal: "",
       status: "thinking",
     });
@@ -83,6 +86,12 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
   setNextQuestion: (question, trustSignal = "") => {
     set({ currentQuestion: question, currentTrustSignal: trustSignal, status: "question" });
     get().persist();
+  },
+  setStreamingDraft: ({ question, trustSignal }) => {
+    set((state) => ({
+      currentQuestion: question ?? state.currentQuestion,
+      currentTrustSignal: trustSignal ?? state.currentTrustSignal,
+    }));
   },
   startThinking: () => {
     set({ status: "thinking" });
@@ -105,6 +114,15 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
   },
   setPhone: (phone) => {
     set({ phone });
+    get().persist();
+  },
+  prepareBriefing: () => {
+    set({
+      status: "briefing",
+      currentQuestion: "Preparing Daniel's morning briefing",
+      currentTrustSignal:
+        "Your answers are being organized into a concise briefing for Daniel.",
+    });
     get().persist();
   },
   confirm: (briefing = null) => {
