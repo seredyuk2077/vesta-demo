@@ -9,6 +9,9 @@ const BodySchema = z.object({
       question: z.string(),
       answer: z.string(),
       trustSignal: z.string().optional(),
+      caseRead: z.string().optional(),
+      proofPoint: z.string().optional(),
+      reassurance: z.string().optional(),
       urgencyDelta: z.enum(["low", "medium", "high"]).optional(),
     }),
   ),
@@ -22,12 +25,12 @@ function event(type: string, payload: unknown) {
 
 async function streamText(
   controller: ReadableStreamDefaultController<Uint8Array>,
-  type: "trust" | "question",
+  type: "insight" | "proof" | "reassurance" | "trust" | "question",
   text: string,
 ) {
   for (const char of text) {
     controller.enqueue(event(type, { char }));
-    await new Promise((resolve) => setTimeout(resolve, 12));
+    await new Promise((resolve) => setTimeout(resolve, 5));
   }
 }
 
@@ -41,6 +44,9 @@ export async function POST(request: NextRequest) {
     async start(controller) {
       try {
         const result = await generateNextQuestion(parsed.data.exchanges);
+        await streamText(controller, "insight", result.caseRead);
+        await streamText(controller, "proof", result.proofPoint);
+        await streamText(controller, "reassurance", result.reassurance);
         await streamText(controller, "trust", result.trustSignal);
         await streamText(controller, "question", result.question);
         controller.enqueue(

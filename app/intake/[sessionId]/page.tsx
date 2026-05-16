@@ -2,6 +2,7 @@
 
 import { use, useEffect } from "react";
 import Link from "next/link";
+import { AppointmentOptions } from "@/components/intake/appointment-options";
 import { CollapsedExchange } from "@/components/intake/collapsed-exchange";
 import { Confirmation } from "@/components/intake/confirmation";
 import { QuestionCard } from "@/components/intake/question-card";
@@ -19,6 +20,9 @@ export default function IntakePage({
     exchanges,
     currentQuestion,
     currentTrustSignal,
+    currentCaseRead,
+    currentProofPoint,
+    currentReassurance,
     status,
     reservedSlot,
     phone,
@@ -27,6 +31,7 @@ export default function IntakePage({
     setNextQuestion,
     setStreamingDraft,
     reserveMorningSlot,
+    selectSlot,
     requestPhone,
     setPhone,
     prepareBriefing,
@@ -43,10 +48,13 @@ export default function IntakePage({
     let buffer = "";
     let question = "";
     let trustSignal = "";
+    let caseRead = "";
+    let proofPoint = "";
+    let reassurance = "";
     let shouldWrapUp = false;
 
     async function generate() {
-      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      const timeout = window.setTimeout(() => controller.abort(), 20000);
       try {
         const response = await fetch("/api/next-question", {
           method: "POST",
@@ -74,6 +82,18 @@ export default function IntakePage({
               char?: string;
               shouldWrapUp?: boolean;
             };
+            if (eventName === "insight" && payload.char) {
+              caseRead += payload.char;
+              setStreamingDraft({ caseRead });
+            }
+            if (eventName === "proof" && payload.char) {
+              proofPoint += payload.char;
+              setStreamingDraft({ proofPoint });
+            }
+            if (eventName === "reassurance" && payload.char) {
+              reassurance += payload.char;
+              setStreamingDraft({ reassurance });
+            }
             if (eventName === "trust" && payload.char) {
               trustSignal += payload.char;
               setStreamingDraft({ trustSignal });
@@ -95,16 +115,28 @@ export default function IntakePage({
           requestPhone();
           return;
         }
-        setNextQuestion(
-          question ||
+        setNextQuestion({
+          question:
+            question ||
             "What is the most urgent thing Daniel should understand before morning?",
           trustSignal,
-        );
+          caseRead,
+          proofPoint,
+          reassurance,
+        });
       } catch {
-        setNextQuestion(
-          "What is the most urgent thing Daniel should understand before morning?",
-          "Daniel has handled urgent overnight matters across Cook County for 18 years.",
-        );
+        setNextQuestion({
+          question:
+            "What is the most urgent thing Daniel should understand before morning?",
+          trustSignal:
+            "Daniel has handled urgent overnight matters across Cook County for 18 years.",
+          caseRead:
+            "I have enough to preserve the urgent part: what happened tonight and why morning preparation matters.",
+          proofPoint:
+            "Daniel's strongest consultations start with a clean timeline, not a cold callback.",
+          reassurance:
+            "Keep going here; this creates the briefing Daniel sees before he contacts you.",
+        });
       } finally {
         window.clearTimeout(timeout);
       }
@@ -117,6 +149,7 @@ export default function IntakePage({
     exchanges.length,
     requestPhone,
     reserveMorningSlot,
+    selectSlot,
     setNextQuestion,
     setStreamingDraft,
     status,
@@ -172,10 +205,17 @@ export default function IntakePage({
           />
         ))}
 
+        {status === "phone" ? (
+          <AppointmentOptions slot={reservedSlot} onSelect={selectSlot} />
+        ) : null}
+
         <QuestionCard
           question={currentQuestion}
           questionNumber={exchanges.length + 1}
           trustSignal={currentTrustSignal}
+          caseRead={currentCaseRead}
+          proofPoint={currentProofPoint}
+          reassurance={currentReassurance}
           thinking={status === "thinking" || status === "briefing"}
           phoneMode={status === "phone"}
           onSubmit={status === "phone" ? submitPhone : submitAnswer}

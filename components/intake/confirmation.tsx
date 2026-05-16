@@ -16,6 +16,9 @@ export function Confirmation({
 }) {
   const [open, setOpen] = useState(false);
   const masked = phone.replace(/\d(?=\D*\d{2})/g, "*");
+  const appointment = (slot?.selected ?? slot?.label ?? "Tomorrow, 9:00 AM")
+    .replace("Tomorrow,", "tomorrow at")
+    .replace("Today,", "today at");
 
   return (
     <section className="flex min-h-screen items-center px-6 py-16">
@@ -24,7 +27,7 @@ export function Confirmation({
           Appointment confirmed
         </p>
         <h1 className="font-display text-5xl leading-tight text-[var(--ink-dark)] text-balance sm:text-6xl">
-          Daniel will see you tomorrow at 9:00 AM.
+          Daniel will see you {appointment}.
         </h1>
         <p className="mt-8 font-display text-3xl text-[var(--ink-soft-dark)]">
           {slot?.address ?? "401 W Superior St, Suite 300, Chicago, IL"}

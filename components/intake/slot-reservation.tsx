@@ -47,7 +47,7 @@ export function SlotReservation({
           <span className="text-[var(--ink-dark)]">
             {expired ? "Next slot being reserved" : "1 slot reserved"}
           </span>{" "}
-          · {slot.label} · expires in{" "}
+          · {slot.selected || slot.label} · expires in{" "}
           <span className="font-semibold text-[var(--bronze-dark)]">
             {remaining}
           </span>

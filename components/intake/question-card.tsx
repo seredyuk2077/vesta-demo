@@ -2,12 +2,16 @@
 
 import { motion } from "framer-motion";
 import { AnswerInput } from "@/components/intake/answer-input";
+import { CaseProcessing } from "@/components/intake/case-processing";
 import { TrustSignal } from "@/components/intake/trust-signal";
 
 export function QuestionCard({
   question,
   questionNumber,
   trustSignal,
+  caseRead,
+  proofPoint,
+  reassurance,
   thinking,
   phoneMode,
   onSubmit,
@@ -15,6 +19,9 @@ export function QuestionCard({
   question: string;
   questionNumber: number;
   trustSignal?: string;
+  caseRead?: string;
+  proofPoint?: string;
+  reassurance?: string;
   thinking?: boolean;
   phoneMode?: boolean;
   onSubmit: (answer: string) => void;
@@ -30,7 +37,15 @@ export function QuestionCard({
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className="py-10"
     >
-      <TrustSignal>{trustSignal ?? ""}</TrustSignal>
+      <CaseProcessing
+        caseRead={caseRead}
+        proofPoint={proofPoint}
+        reassurance={reassurance}
+        thinking={thinking}
+      />
+      {!caseRead && !proofPoint && !reassurance ? (
+        <TrustSignal>{trustSignal ?? ""}</TrustSignal>
+      ) : null}
       <p className="mb-5 text-xs font-semibold uppercase text-[var(--muted-dark)]">
         {phoneMode ? "Wrap-up" : `Question ${questionNumber} of ~5`}
       </p>
@@ -44,6 +59,7 @@ export function QuestionCard({
         <AnswerInput
           phoneMode={phoneMode}
           disabled={thinking}
+          submitLabel={phoneMode ? "Confirm appointment" : "Continue"}
           onSubmit={onSubmit}
         />
       ) : null}

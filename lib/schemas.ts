@@ -3,6 +3,9 @@ import { z } from "zod";
 export const NextQuestionSchema = z.object({
   question: z.string().max(200),
   trustSignal: z.string().max(180),
+  caseRead: z.string().max(260),
+  proofPoint: z.string().max(260),
+  reassurance: z.string().max(220),
   urgencyDelta: z.enum(["low", "medium", "high"]),
   shouldWrapUp: z.boolean(),
 });
@@ -31,6 +34,9 @@ export type Exchange = {
   question: string;
   answer: string;
   trustSignal?: string;
+  caseRead?: string;
+  proofPoint?: string;
+  reassurance?: string;
   urgencyDelta?: NextQuestion["urgencyDelta"];
 };
 
@@ -38,4 +44,6 @@ export type ReservedSlot = {
   label: string;
   address: string;
   expiresAt: number;
+  options: string[];
+  selected: string;
 };

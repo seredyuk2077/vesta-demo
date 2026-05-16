@@ -14,16 +14,32 @@ type IntakeState = {
   exchanges: Exchange[];
   currentQuestion: string;
   currentTrustSignal: string;
+  currentCaseRead: string;
+  currentProofPoint: string;
+  currentReassurance: string;
   status: IntakeStatus;
   reservedSlot: ReservedSlot | null;
   phone: string;
   briefing: LawyerBriefing | null;
   initialize: (sessionId: string) => void;
   answerCurrentQuestion: (answer: string) => void;
-  setNextQuestion: (question: string, trustSignal?: string) => void;
-  setStreamingDraft: (draft: { question?: string; trustSignal?: string }) => void;
+  setNextQuestion: (payload: {
+    question: string;
+    trustSignal?: string;
+    caseRead?: string;
+    proofPoint?: string;
+    reassurance?: string;
+  }) => void;
+  setStreamingDraft: (draft: {
+    question?: string;
+    trustSignal?: string;
+    caseRead?: string;
+    proofPoint?: string;
+    reassurance?: string;
+  }) => void;
   startThinking: () => void;
   reserveMorningSlot: () => void;
+  selectSlot: (slot: string) => void;
   requestPhone: () => void;
   setPhone: (phone: string) => void;
   prepareBriefing: () => void;
@@ -32,10 +48,18 @@ type IntakeState = {
 };
 
 function defaultSlot(): ReservedSlot {
+  const options = [
+    "Tomorrow, 8:30 AM",
+    "Tomorrow, 9:00 AM",
+    "Tomorrow, 10:30 AM",
+    "Tomorrow, 12:15 PM",
+  ];
   return {
     label: "Tomorrow, 9:00 AM",
     address: "401 W Superior St, Suite 300, Chicago, IL",
     expiresAt: Date.now() + 14 * 60 * 1000,
+    options,
+    selected: "Tomorrow, 9:00 AM",
   };
 }
 
@@ -44,6 +68,9 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
   exchanges: [],
   currentQuestion: FIRST_QUESTION,
   currentTrustSignal: "",
+  currentCaseRead: "",
+  currentProofPoint: "",
+  currentReassurance: "",
   status: "question",
   reservedSlot: null,
   phone: "",
@@ -51,7 +78,26 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
   initialize: (sessionId) => {
     const saved = loadSession(sessionId);
     if (saved) {
-      set(saved);
+      const slot = saved.reservedSlot
+        ? {
+            ...defaultSlot(),
+            ...saved.reservedSlot,
+            options: saved.reservedSlot.options?.length
+              ? saved.reservedSlot.options
+              : defaultSlot().options,
+            selected:
+              saved.reservedSlot.selected ||
+              saved.reservedSlot.label ||
+              defaultSlot().selected,
+          }
+        : null;
+      set({
+        ...saved,
+        currentCaseRead: saved.currentCaseRead ?? "",
+        currentProofPoint: saved.currentProofPoint ?? "",
+        currentReassurance: saved.currentReassurance ?? "",
+        reservedSlot: slot,
+      });
       return;
     }
     set({
@@ -59,6 +105,9 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
       exchanges: [],
       currentQuestion: FIRST_QUESTION,
       currentTrustSignal: "",
+      currentCaseRead: "",
+      currentProofPoint: "",
+      currentReassurance: "",
       status: "question",
       reservedSlot: null,
       phone: "",
@@ -74,23 +123,51 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
       question: state.currentQuestion,
       answer: answer.trim(),
       trustSignal: state.currentTrustSignal,
+      caseRead: state.currentCaseRead,
+      proofPoint: state.currentProofPoint,
+      reassurance: state.currentReassurance,
     };
     set({
       exchanges: [...state.exchanges, exchange],
       currentQuestion: "",
       currentTrustSignal: "",
+      currentCaseRead: "",
+      currentProofPoint: "",
+      currentReassurance: "",
       status: "thinking",
     });
     get().persist();
   },
-  setNextQuestion: (question, trustSignal = "") => {
-    set({ currentQuestion: question, currentTrustSignal: trustSignal, status: "question" });
+  setNextQuestion: ({
+    question,
+    trustSignal = "",
+    caseRead = "",
+    proofPoint = "",
+    reassurance = "",
+  }) => {
+    set({
+      currentQuestion: question,
+      currentTrustSignal: trustSignal,
+      currentCaseRead: caseRead,
+      currentProofPoint: proofPoint,
+      currentReassurance: reassurance,
+      status: "question",
+    });
     get().persist();
   },
-  setStreamingDraft: ({ question, trustSignal }) => {
+  setStreamingDraft: ({
+    question,
+    trustSignal,
+    caseRead,
+    proofPoint,
+    reassurance,
+  }) => {
     set((state) => ({
       currentQuestion: question ?? state.currentQuestion,
       currentTrustSignal: trustSignal ?? state.currentTrustSignal,
+      currentCaseRead: caseRead ?? state.currentCaseRead,
+      currentProofPoint: proofPoint ?? state.currentProofPoint,
+      currentReassurance: reassurance ?? state.currentReassurance,
     }));
   },
   startThinking: () => {
@@ -103,11 +180,28 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
     set({ reservedSlot: defaultSlot() });
     get().persist();
   },
+  selectSlot: (slot) => {
+    const current = get().reservedSlot ?? defaultSlot();
+    set({
+      reservedSlot: {
+        ...current,
+        label: slot,
+        selected: slot,
+        expiresAt: Date.now() + 14 * 60 * 1000,
+      },
+    });
+    get().persist();
+  },
   requestPhone: () => {
     set({
       status: "phone",
-      currentQuestion: "What's the best number to reach you in the morning?",
-      currentTrustSignal: "",
+      currentQuestion:
+        "Choose the consultation time that works, then leave the best number to reach you.",
+      currentTrustSignal:
+        "Daniel will receive the timeline before the call, not during it.",
+      currentCaseRead: "",
+      currentProofPoint: "",
+      currentReassurance: "",
     });
     get().reserveMorningSlot();
     get().persist();
@@ -122,6 +216,12 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
       currentQuestion: "Preparing Daniel's morning briefing",
       currentTrustSignal:
         "Your answers are being organized into a concise briefing for Daniel.",
+      currentCaseRead:
+        "The consultation note will preserve the timeline, people involved, and immediate risks.",
+      currentProofPoint:
+        "This is the difference between a generic callback and a prepared attorney conversation.",
+      currentReassurance:
+        "Your slot stays reserved while the briefing is generated.",
     });
     get().persist();
   },
@@ -137,6 +237,9 @@ export const useIntakeStore = create<IntakeState>((set, get) => ({
       exchanges: state.exchanges,
       currentQuestion: state.currentQuestion,
       currentTrustSignal: state.currentTrustSignal,
+      currentCaseRead: state.currentCaseRead,
+      currentProofPoint: state.currentProofPoint,
+      currentReassurance: state.currentReassurance,
       status: state.status,
       reservedSlot: state.reservedSlot,
       phone: state.phone,

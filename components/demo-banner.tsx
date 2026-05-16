@@ -19,7 +19,7 @@ export function DemoBanner() {
     <div className="border-b border-[var(--line)] bg-[var(--bg-elev)] px-4 py-2 text-[var(--ink)]">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 text-xs font-semibold sm:flex-row sm:items-center sm:justify-between">
         <p>
-          Hackathon demo — built with Gemini 2.0 Flash · Toggle the time of day
+          Hackathon demo — built with Gemini Flash · Toggle the time of day
           from Sarah&apos;s POV to Daniel&apos;s POV
         </p>
         <div className="flex items-center gap-3">

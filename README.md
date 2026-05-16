@@ -1,6 +1,6 @@
 # Vesta — AI Intake for Solo US Attorneys
 
-> A hackathon demo. Built in one weekend with Next.js 15, Gemini 2.0 Flash, and a lot of espresso.
+> A hackathon demo. Built in one weekend with Next.js 15, Gemini Flash, and a lot of espresso.
 
 ## What this is
 
@@ -24,7 +24,7 @@ Click "Demo reset" on the dashboard to start over.
 ```text
 Client lands on Daniel's site -> clicks "Speak with Daniel"
    ↓
-Conversational intake widget (Gemini 2.0 Flash, streamed into the UI)
+Conversational intake widget (Gemini Flash, streamed into the UI)
    - Adaptive questions, each one depends on the previous answer
    - Contextual trust signals
    - Soft urgency: reserved 9 AM slot
@@ -44,7 +44,7 @@ Client sees confirmation. Lawyer sees briefing in the morning.
 - TypeScript (strict)
 - Tailwind CSS v4
 - shadcn/ui primitives
-- @google/genai (Gemini 2.0 Flash)
+- @google/genai (Gemini Flash)
 - Zustand + localStorage
 - Framer Motion
 - Zod

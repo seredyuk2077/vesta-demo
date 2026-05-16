@@ -8,10 +8,12 @@ export function AnswerInput({
   onSubmit,
   disabled,
   phoneMode = false,
+  submitLabel,
 }: {
   onSubmit: (answer: string) => void;
   disabled?: boolean;
   phoneMode?: boolean;
+  submitLabel?: string;
 }) {
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -65,7 +67,7 @@ export function AnswerInput({
           disabled={disabled || !value.trim()}
           className="h-10 rounded-sm bg-[var(--bronze-dark)] px-4 text-[var(--bg-dark)] hover:bg-[#E0B868]"
         >
-          Continue
+          {submitLabel ?? "Continue"}
           <ArrowRight className="ml-2 size-4" />
         </Button>
       </div>

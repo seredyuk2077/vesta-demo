@@ -26,6 +26,20 @@ export function CollapsedExchange({
       <p className="mt-2 line-clamp-2 text-base text-[var(--ink-dark)]">
         {exchange.answer}
       </p>
+      {exchange.caseRead || exchange.proofPoint ? (
+        <div className="mt-3 grid gap-2 text-xs leading-5 text-[var(--ink-soft-dark)] sm:grid-cols-2">
+          {exchange.caseRead ? (
+            <p className="border-l border-[var(--bronze-dark)] pl-3">
+              {exchange.caseRead}
+            </p>
+          ) : null}
+          {exchange.proofPoint ? (
+            <p className="border-l border-[var(--bronze-dark)] pl-3">
+              {exchange.proofPoint}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </motion.article>
   );
 }

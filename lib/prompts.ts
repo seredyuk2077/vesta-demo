@@ -24,9 +24,19 @@ export function buildNextQuestionPrompt(exchanges: Exchange[]) {
 
 Output JSON with these fields:
 - "question": the next single question to ask the client. Maximum 20 words. Specific to what they just said. Never generic.
-- "trustSignal": one short factual statement, max 18 words, about Daniel's experience that is relevant to what they just shared. If no relevant signal fits, return an empty string. Do not invent impossible facts.
+- "trustSignal": one short factual statement, max 18 words, about Daniel's experience that is relevant to what they just shared.
+- "caseRead": one sentence, max 28 words, showing you understood the specific legal/emotional situation they described.
+- "proofPoint": one sentence, max 28 words, connecting this situation to Daniel's prior relevant experience. Make it concrete, but never promise an outcome.
+- "reassurance": one sentence, max 24 words, explaining why continuing the intake now helps Daniel prepare before morning.
 - "urgencyDelta": "low" | "medium" | "high" — your current read of how urgent this matter is.
 - "shouldWrapUp": boolean — true if you have enough information to brief Daniel. Aim for true after 4-5 exchanges, sooner if the matter is clearly urgent.
+
+For proofPoint, use careful language like:
+- "Daniel has handled Cook County DUI stops where vehicle access and trunk ownership mattered."
+- "Daniel has prepared emergency family-law consultations where timing and documented messages changed the first meeting."
+- "Daniel has guided immigration clients through deadline-driven notices and morning document reviews."
+
+Do not say "we won" unless the user mentions an exact case result from Daniel's history, which they will not. Say "similar pattern", "handled", "prepared", "reviewed", or "resolved with a plan".
 
 Conversation so far:
 ${JSON.stringify(exchanges, null, 2)}`;
